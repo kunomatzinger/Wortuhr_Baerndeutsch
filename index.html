@@ -278,9 +278,9 @@ function buildMatrix() {
   const layout = layouts[language];
 
   // Zwölf Zeilen mit zwölf Buchstaben vorbereiten.
-  const cells = Array.from({length:12}, (_,r) =>
-    Array.from({length:12}, (_,c) =>
-      filler[(r * 7 + c * 11) % filler.length)]
+  const cells = Array.from({length:12}, () =>
+    Array.from({length:12}, () =>
+      filler[Math.floor(Math.random() * filler.length)]
     )
   );
 
