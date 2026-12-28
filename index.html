@@ -272,8 +272,8 @@ function applyColors() {
 const hourNames = {
 
   bern: [
-    "ZWÖU","EIS","ZWOI","DRÜ","VIER","FÜF",
-    "SÄCHS","SIBE","ACHT","NÜN","ZÄH","ELF"
+    "ZWÖUF","EIS","ZWÖI","DRÜ","VIER","FÜF",
+    "SÄCHS","SEBE","ACHT","NÜN","ZÄH","ÖLF"
   ],
 
   fr: [
@@ -317,13 +317,13 @@ function berneseTime(hour, minute) {
 
   const phrases = {
     0: [],
-    5: ["FÜF","NACH"],
-    10: ["ZÄÄ","NACH"],
-    15: ["VIERTU","NACH"],
-    20: ["ZWÄNZG","NACH"],
-    25: ["FÜF","VOR","HALB"],
-    30: ["HALB"],
-    35: ["FÜF","NACH","HALB"],
+    5: ["FÜF","AB"],
+    10: ["ZÄÄ","AB"],
+    15: ["VIERTU","AB"],
+    20: ["ZWÄNZG","AB"],
+    25: ["FÜF","VOR","HAUBI"],
+    30: ["HALBI"],
+    35: ["FÜF","AB","HAUBI"],
     40: ["ZWÄNZG","VOR"],
     45: ["VIERTU","VOR"],
     50: ["ZÄÄ","VOR"],
@@ -332,7 +332,7 @@ function berneseTime(hour, minute) {
 
   return [
     "ES",
-    "ISCH",
+    "ESCH",
     ...(phrases[minute] || []),
     hourWord("bern", h)
   ];
