@@ -1,131 +1,441 @@
-<!doctype html>
-<html lang="de-CH">
+<!DOCTYPE html>
+<html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Wortuhr">
 <meta name="theme-color" content="#000000">
-<title>Bärner & französische Wortuhr</title>
+<title>Bärner Wortuhr</title>
+
 <style>
-:root { color-scheme: dark; --glow:#fff; --bg:#000; }
-* { box-sizing:border-box; }
-html,body { margin:0; width:100%; height:100%; background:#000; color:#fff; overflow:hidden; font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif; }
-body { min-height:100%; display:flex; align-items:center; justify-content:center; }
-#clock { width:100%; height:100%; min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:5vw 7vw; text-align:center; background:#000; }
-#phrase { width:100%; max-width:1100px; font-size:clamp(2.2rem, 8.3vw, 7rem); line-height:1.22; font-weight:650; letter-spacing:.025em; overflow-wrap:break-word; text-shadow:0 0 10px rgba(255,255,255,.24), 0 0 26px rgba(255,255,255,.10); }
-#date { margin-top:5vh; color:#aaa; font-size:clamp(.8rem,1.8vw,1.35rem); letter-spacing:.16em; text-transform:uppercase; }
-#controls { position:absolute; left:0; right:0; bottom:0; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px; padding:16px 12px max(16px, env(safe-area-inset-bottom)); background:linear-gradient(transparent,rgba(0,0,0,.96)); opacity:0; transition:opacity .25s; }
-body.show-controls #controls { opacity:1; }
-button,select { font:inherit; color:#fff; background:#171717; border:1px solid #666; border-radius:9px; padding:10px 13px; min-height:44px; }
-label { color:#ddd; font-size:14px; display:flex; align-items:center; gap:8px; }
-input[type=range] { width:100px; accent-color:#fff; }
-#hint { position:absolute; top:max(10px,env(safe-area-inset-top)); color:#666; font-size:11px; letter-spacing:.12em; opacity:0; transition:opacity .3s; }
-body.show-controls #hint { opacity:1; }
-@media (orientation:portrait) {
- #phrase { font-size:clamp(2rem, 9vw, 5rem); }
- #date { margin-top:3vh; }
+:root {
+  --brightness: 1;
+  --white: #fff;
+  --dim: #252525;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: var(--white);
+  font-family: Arial, Helvetica, sans-serif;
+  touch-action: manipulation;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+#clock {
+  width: min(88vw, 78vh, 760px);
+  width: min(88vw, 78dvh, 760px);
+  aspect-ratio: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: brightness(var(--brightness));
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#matrix {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: repeat(12, 1fr);
+  align-items: center;
+  justify-items: center;
+}
+
+.letter {
+  color: var(--dim);
+  font-size: clamp(13px, 3.1vw, 30px);
+  font-size: clamp(13px, min(3.1vw, 3.1dvh), 30px);
+  font-weight: 600;
+  line-height: 1;
+  transition: color 0.15s ease, text-shadow 0.15s ease;
+}
+
+.letter.on {
+  color: #fff;
+  text-shadow: 0 0 7px rgba(255,255,255,.5);
+}
+
+.dot {
+  position: absolute;
+  width: clamp(10px, 1.8vw, 17px);
+  height: clamp(10px, 1.8vw, 17px);
+  border-radius: 50%;
+  background: #242424;
+  transition: background .15s, box-shadow .15s;
+}
+
+.dot.on {
+  background: #fff;
+  box-shadow: 0 0 9px rgba(255,255,255,.7);
+}
+
+#dot1 { top: -5%; left: -5%; }
+#dot2 { top: -5%; right: -5%; }
+#dot3 { bottom: -5%; right: -5%; }
+#dot4 { bottom: -5%; left: -5%; }
+
+#settings {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgba(0,0,0,.96);
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+#settings.visible {
+  display: flex;
+}
+
+.panel {
+  width: min(360px, 90vw);
+  color: white;
+  font-size: 17px;
+}
+
+.panel h2 {
+  font-size: 22px;
+  font-weight: 500;
+  margin: 0 0 28px;
+}
+
+.panel label {
+  display: block;
+  margin: 20px 0 9px;
+}
+
+.panel select,
+.panel input,
+.panel button {
+  width: 100%;
+  font-size: 17px;
+  padding: 12px;
+  color: white;
+  background: #171717;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+
+.panel input {
+  padding: 0;
+}
+
+.panel button {
+  margin-top: 22px;
+  cursor: pointer;
+}
+
+#closeSettings {
+  background: white;
+  color: black;
+  border: 0;
 }
 </style>
 </head>
+
 <body>
-<main id="clock" aria-live="polite">
-  <div id="hint">WORTUHR · BILDSCHIRM ANTIPPEN FÜR EINSTELLUNGEN</div>
-  <div id="phrase">Es isch zwöi</div>
-  <div id="date"></div>
-</main>
-<div id="controls" aria-label="Uhreinstellungen">
-  <label>Sprache
+
+<div id="clock" aria-label="Wortuhr">
+  <div id="matrix"></div>
+  <div class="dot" id="dot1"></div>
+  <div class="dot" id="dot2"></div>
+  <div class="dot" id="dot3"></div>
+  <div class="dot" id="dot4"></div>
+</div>
+
+<div id="settings">
+  <div class="panel">
+    <h2>Einstellungen</h2>
+
+    <label for="language">Sprache</label>
     <select id="language">
-      <option value="ber">Bärndütsch</option>
+      <option value="bern">Bärndütsch</option>
       <option value="fr">Français</option>
     </select>
-  </label>
-  <label>Helligkeit <input id="brightness" type="range" min="25" max="100" value="100"></label>
-  <button id="hide" type="button">Fertig</button>
+
+    <label for="brightness">Helligkeit</label>
+    <input id="brightness" type="range" min="0.15" max="1" step="0.05" value="1">
+
+    <button id="fullscreen">Vollbild einschalten</button>
+    <button id="closeSettings">Fertig</button>
+  </div>
 </div>
+
 <script>
-(function () {
-  const phraseEl = document.getElementById('phrase');
-  const dateEl = document.getElementById('date');
-  const clock = document.getElementById('clock');
-  const languageEl = document.getElementById('language');
+/*
+  Feste Buchstabenmatrix.
+  Die Wörter haben in jeder Sprache feste Positionen.
+  Nicht aktive Buchstaben bleiben dunkel.
+*/
 
-  const bernHours = ['zwöufi','eis','zwöi','drü','vieri','füfi','sächsi','sibni','achti','nüni','zähni','elfi'];
-  const frenchHours = ['douze','une','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze'];
-  const next = h => (h + 1) % 12;
+const layouts = {
+  bern: {
+    rows: [
+      ["ES",0,0], ["ISCH",0,4],
+      ["FÜF",1,0], ["ZÄÄ",1,6],
+      ["ZWÄNZG",2,0], ["VIERTU",2,6],
+      ["NACH",3,0], ["VOR",3,7],
+      ["HALB",4,0], ["EIS",4,7],
+      ["ZWOI",5,0], ["DRÜ",5,7],
+      ["VIER",6,0], ["SÄCHS",6,7],
+      ["SIBE",7,0], ["ACHT",7,7],
+      ["NÜN",8,0], ["ZÄH",8,7],
+      ["ELF",9,0], ["ZWÖU",9,6]
+    ],
+    words: {
+      ES:[0,0], ISCH:[0,4],
+      FÜF:[1,0], ZÄÄ:[1,6],
+      ZWÄNZG:[2,0], VIERTU:[2,6],
+      NACH:[3,0], VOR:[3,7],
+      HALB:[4,0],
+      EIS:[4,7], ZWOI:[5,0], DRÜ:[5,7],
+      VIER:[6,0], SÄCHS:[6,7],
+      SIBE:[7,0], ACHT:[7,7],
+      NÜN:[8,0], ZÄH:[8,7],
+      ELF:[9,0], ZWÖU:[9,6]
+    },
+    hours: [
+      "ZWÖU","EIS","ZWOI","DRÜ","VIER","FÜF",
+      "SÄCHS","SIBE","ACHT","NÜN","ZÄH","ELF"
+    ]
+  },
 
-  function berneseTime(date) {
-    const h = date.getHours() % 12;
-    const m = Math.floor(date.getMinutes() / 5) * 5;
-    const current = bernHours[h], following = bernHours[next(h)];
-    const phrases = {
-      0: 'Es isch ' + current,
-      5: 'Es isch füf ab ' + current,
-      10: 'Es isch zäh ab ' + current,
-      15: 'Es isch viertel ab ' + current,
-      20: 'Es isch zwänzg ab ' + current,
-      25: 'Es isch füf vor halbi ' + following,
-      30: 'Es isch halbi ' + following,
-      35: 'Es isch füf ab halbi ' + following,
-      40: 'Es isch zwänzg vor ' + following,
-      45: 'Es isch viertel vor ' + following,
-      50: 'Es isch zähn vor ' + following,
-      55: 'Es isch füf vor ' + following
-    };
-    return phrases[m];
+  fr: {
+    rows: [
+      ["IL",0,0], ["EST",0,4],
+      ["CINQ",1,0], ["DIX",1,7],
+      ["VINGT",2,0], ["QUART",2,7],
+      ["ET",3,0], ["DEMIE",3,6],
+      ["MOINS",4,0],
+      ["UNE",5,0], ["DEUX",5,6],
+      ["TROIS",6,0], ["QUATRE",6,7],
+      ["SIX",7,0], ["SEPT",7,6],
+      ["HUIT",8,0], ["NEUF",8,6],
+      ["ONZE",9,0], ["DOUZE",9,6],
+      ["HEURE",10,0], ["LE",10,8]
+    ],
+    words: {
+      IL:[0,0], EST:[0,4],
+      CINQ:[1,0], DIX:[1,7],
+      VINGT:[2,0], QUART:[2,7],
+      ET:[3,0], DEMIE:[3,6],
+      MOINS:[4,0],
+      UNE:[5,0], DEUX:[5,6],
+      TROIS:[6,0], QUATRE:[6,7],
+      SIX:[7,0], SEPT:[7,6],
+      HUIT:[8,0], NEUF:[8,6],
+      ONZE:[9,0], DOUZE:[9,6],
+      HEURE:[10,0], LE:[10,8]
+    },
+    hours: [
+      "DOUZE","UNE","DEUX","TROIS","QUATRE","CINQ",
+      "SIX","SEPT","HUIT","NEUF","DIX","ONZE"
+    ]
   }
+};
 
-  function frenchTime(date) {
-    const h = date.getHours() % 12;
-    const m = Math.floor(date.getMinutes() / 5) * 5;
-    const current = frenchHours[h], following = frenchHours[next(h)];
-    if (m === 0) return h === 0 ? 'Il est midi ou minuit' : 'Il est ' + current + (h === 1 ? ' heure' : ' heures');
-    if (m === 5) return 'Il est ' + current + (h === 1 ? ' heure cinq' : ' heures cinq');
-    if (m === 10) return 'Il est ' + current + (h === 1 ? ' heure dix' : ' heures dix');
-    if (m === 15) return 'Il est ' + current + (h === 1 ? ' heure et quart' : ' heures et quart');
-    if (m === 20) return 'Il est ' + current + (h === 1 ? ' heure vingt' : ' heures vingt');
-    if (m === 25) return 'Il est ' + current + (h === 1 ? ' heure vingt-cinq' : ' heures vingt-cinq');
-    if (m === 30) return 'Il est ' + current + (h === 1 ? ' heure et demie' : ' heures et demie');
-    const remaining = 60 - m;
-    const suffix = remaining === 15 ? 'moins le quart' : 'moins ' + (remaining === 10 ? 'dix' : 'cinq');
-    return 'Il est ' + following + (next(h) === 1 ? ' heure ' : ' heures ') + suffix;
-  }
+const matrix = document.getElementById("matrix");
+const clock = document.getElementById("clock");
+const settings = document.getElementById("settings");
+const languageSelect = document.getElementById("language");
+const brightnessSlider = document.getElementById("brightness");
 
-  const daysDE = ['Sunntig','Mäntig','Zischtig','Mittwuch','Donnschtig','Fritig','Samschtig'];
-  const daysFR = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
-  const monthsDE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
-  const monthsFR = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+let language = localStorage.getItem("wortuhr-language") || "bern";
+let brightness = localStorage.getItem("wortuhr-brightness") || "1";
 
-  function update() {
-    const now = new Date();
-    const french = languageEl.value === 'fr';
-    phraseEl.textContent = french ? frenchTime(now) : berneseTime(now);
-    dateEl.textContent = french
-      ? daysFR[now.getDay()] + ' ' + now.getDate() + ' ' + monthsFR[now.getMonth()]
-      : daysDE[now.getDay()] + ', ' + now.getDate() + '. ' + monthsDE[now.getMonth()];
-  }
-  update();
-  setInterval(update, 1000);
-  languageEl.addEventListener('change', update);
+languageSelect.value = language;
+brightnessSlider.value = brightness;
+document.documentElement.style.setProperty("--brightness", brightness);
 
-  let hideTimer;
-  function showControls() {
-    document.body.classList.add('show-controls');
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => document.body.classList.remove('show-controls'), 10000);
-  }
-  document.addEventListener('click', showControls);
-  document.getElementById('hide').addEventListener('click', e => {
-    e.stopPropagation();
-    document.body.classList.remove('show-controls');
-    clearTimeout(hideTimer);
+const filler = "ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ";
+
+function buildMatrix() {
+  matrix.innerHTML = "";
+  const layout = layouts[language];
+
+  // Zwölf Zeilen mit zwölf Buchstaben vorbereiten.
+  const cells = Array.from({length:12}, (_,r) =>
+    Array.from({length:12}, (_,c) =>
+      filler[(r * 7 + c * 11) % filler.length)]
+    )
+  );
+
+  // Die Wörter werden an ihren festen Stellen eingesetzt.
+  layout.rows.forEach(([word,row,col]) => {
+    [...word].forEach((letter,index) => {
+      cells[row][col + index] = letter;
+    });
   });
-  document.getElementById('brightness').addEventListener('input', e => {
-    clock.style.opacity = String(Number(e.target.value) / 100);
+
+  // Buchstaben in der Matrix darstellen.
+  cells.forEach((row,r) => {
+    row.forEach((letter,c) => {
+      const span = document.createElement("span");
+      span.className = "letter";
+      span.textContent = letter;
+      span.dataset.position = `${r},${c}`;
+      matrix.appendChild(span);
+    });
   });
-  document.addEventListener('gesturestart', e => e.preventDefault());
-})();
+}
+
+function hourWord(hour) {
+  const index = hour % 12;
+  return layouts[language].hours[index];
+}
+
+function getBerneseWords(hour, minute) {
+  const words = ["ES","ISCH"];
+  let spokenHour = hour;
+
+  if (minute >= 25) spokenHour = (hour + 1) % 12;
+
+  if (minute === 5) words.push("FÜF","NACH");
+  if (minute === 10) words.push("ZÄÄ","NACH");
+  if (minute === 15) words.push("VIERTU","NACH");
+  if (minute === 20) words.push("ZWÄNZG","NACH");
+
+  if (minute === 25) words.push("FÜF","VOR","HALB");
+  if (minute === 30) words.push("HALB");
+  if (minute === 35) words.push("FÜF","NACH","HALB");
+  if (minute === 40) words.push("ZWÄNZG","VOR");
+  if (minute === 45) words.push("VIERTU","VOR");
+  if (minute === 50) words.push("ZÄÄ","VOR");
+  if (minute === 55) words.push("FÜF","VOR");
+
+  words.push(hourWord(spokenHour));
+  return words;
+}
+
+function getFrenchWords(hour, minute) {
+  const words = ["IL","EST","HEURE"];
+  let spokenHour = hour;
+
+  if (minute >= 35) spokenHour = (hour + 1) % 12;
+
+  if (minute === 5) words.push("ET","CINQ");
+  if (minute === 10) words.push("ET","DIX");
+  if (minute === 15) words.push("ET","QUART");
+  if (minute === 20) words.push("ET","VINGT");
+  if (minute === 25) words.push("ET","VINGT","CINQ");
+  if (minute === 30) words.push("ET","DEMIE");
+
+  if (minute === 35) words.push("MOINS","VINGT","CINQ");
+  if (minute === 40) words.push("MOINS","VINGT");
+  if (minute === 45) words.push("MOINS","LE","QUART");
+  if (minute === 50) words.push("MOINS","DIX");
+  if (minute === 55) words.push("MOINS","CINQ");
+
+  words.push(hourWord(spokenHour));
+  return words;
+}
+
+function showWords(activeWords) {
+  document.querySelectorAll(".letter").forEach(letter => {
+    letter.classList.remove("on");
+  });
+
+  const layout = layouts[language];
+
+  activeWords.forEach(word => {
+    const position = layout.words[word];
+    if (!position) return;
+
+    const [row,col] = position;
+    [...word].forEach((character,index) => {
+      const cell = document.querySelector(
+        `.letter[data-position="${row},${col + index}"]`
+      );
+      if (cell) cell.classList.add("on");
+    });
+  });
+}
+
+function updateClock() {
+  const now = new Date();
+  const hour = now.getHours() % 12;
+  const minute = Math.floor(now.getMinutes() / 5) * 5;
+
+  const activeWords = language === "bern"
+    ? getBerneseWords(hour, minute)
+    : getFrenchWords(hour, minute);
+
+  showWords(activeWords);
+
+  // Die vier Punkte zeigen die Minuten seit dem letzten Fünf-Minuten-Schritt.
+  // 9:35 = 0 Punkte, 9:36 = 1, 9:37 = 2, 9:38 = 3, 9:39 = 4.
+  const minuteDots = now.getMinutes() % 5;
+
+  for (let i = 1; i <= 4; i++) {
+    const dot = document.getElementById("dot" + i);
+    dot.classList.toggle("on", i <= minuteDots);
+  }
+}
+
+function changeLanguage() {
+  language = languageSelect.value;
+  localStorage.setItem("wortuhr-language", language);
+  buildMatrix();
+  updateClock();
+}
+
+languageSelect.addEventListener("change", changeLanguage);
+
+brightnessSlider.addEventListener("input", () => {
+  brightness = brightnessSlider.value;
+  document.documentElement.style.setProperty("--brightness", brightness);
+  localStorage.setItem("wortuhr-brightness", brightness);
+});
+
+clock.addEventListener("click", () => {
+  settings.classList.add("visible");
+});
+
+document.getElementById("closeSettings").addEventListener("click", () => {
+  settings.classList.remove("visible");
+});
+
+document.getElementById("fullscreen").addEventListener("click", async () => {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  } catch (error) {
+    alert("Vollbild wird von diesem Browser nicht unterstützt. Auf dem iPad bitte die Web-App zum Home-Bildschirm hinzufügen.");
+  }
+});
+
+// Matrix und Uhr starten.
+buildMatrix();
+updateClock();
+setInterval(updateClock, 1000);
 </script>
+
 </body>
 </html>
