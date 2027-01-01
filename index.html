@@ -172,7 +172,7 @@ body {
   gap: 12px;
 }
 
-/* Überschriften und Zahlen haben denselben Stil */
+/* ÜBERSCHRIFTEN UND ZAHLEN */
 
 .binary-label,
 .binary-value {
@@ -193,13 +193,19 @@ body {
   min-width: 20px;
 }
 
-/* Zahlen ein- und ausblenden */
+/* BINÄRZAHLEN EIN- UND AUSBLENDEN */
 
 #binaryClock.show-values .binary-value {
   display: block;
 }
 
-/* Punkt-Reihen */
+/* BESCHRIFTUNGEN EIN- UND AUSBLENDEN */
+
+#binaryClock.hide-labels .binary-label {
+  display: none;
+}
+
+/* PUNKT-REIHEN */
 
 .binary-row {
   display: grid;
@@ -217,7 +223,7 @@ body {
   gap: 5%;
 }
 
-/* Einzelne Punkte und Zahlen */
+/* EINZELNE PUNKTE UND ZAHLEN */
 
 .binary-cell {
   display: flex;
@@ -264,6 +270,12 @@ body {
 .binary-dot.seconds.on {
   background: var(--seconds);
   box-shadow: 0 0 12px var(--seconds-glow);
+}
+
+/* LEERE SECHSTE STUNDEN-POSITION */
+
+.binary-empty {
+  visibility: hidden;
 }
 
 /* EINSTELLUNGSMENÜ */
@@ -338,7 +350,7 @@ body {
   border: 0;
 }
 
-/* Kleine Bildschirme */
+/* KLEINE BILDSCHIRME */
 
 @media (max-width: 500px) {
   #clock {
@@ -449,6 +461,12 @@ body {
 
       <label for="binaryNumbers">Binärzahlen anzeigen</label>
       <select id="binaryNumbers">
+        <option value="yes">Ja</option>
+        <option value="no">Nein</option>
+      </select>
+
+      <label for="binaryLabels">Beschriftungen anzeigen</label>
+      <select id="binaryLabels">
         <option value="yes">Ja</option>
         <option value="no">Nein</option>
       </select>
@@ -830,18 +848,14 @@ function updateDots(minute) {
 
 function createBinaryDots() {
   const rows = [
-    {id:"hoursRow",type:"hours",bits:[4,3,2,1,0]},
-    {id:"minutesRow",type:"minutes",bits:[5,4,3,2,1,0]},
-    {id:"secondsRow",type:"seconds",bits:[5,4,3,2,1,0]}
+    {id:"hoursRow",type:"hours",bits:[0,1,2,3,4]},
+    {id:"minutesRow",type:"minutes",bits:[0,1,2,3,4,5]},
+    {id:"secondsRow",type:"seconds",bits:[0,1,2,3,4,5]}
   ];
 
   rows.forEach(row => {
     const container = document.getElementById(row.id);
     container.innerHTML = "";
-
-    container.style.gridTemplateColumns =
-      `repeat(${row.bits.length}, 1fr)`;
-    container.style.gridTemplateRows = "none";
 
     row.bits.forEach(bit => {
       const cell = document.createElement("div");
@@ -859,6 +873,14 @@ function createBinaryDots() {
       cell.appendChild(value);
       container.appendChild(cell);
     });
+
+    // Die Stunden erhalten ebenfalls sechs gleich breite Positionen.
+    // Die sechste Position bleibt leer.
+    if (row.type === "hours") {
+      const emptyCell = document.createElement("div");
+      emptyCell.className = "binary-cell binary-empty";
+      container.appendChild(emptyCell);
+    }
   });
 }
 
@@ -890,6 +912,7 @@ function updateClockDisplay() {
   const type = localStorage.getItem("wortuhr-type") || "word";
   const orientation = localStorage.getItem("binary-orientation") || "horizontal";
   const showNumbers = localStorage.getItem("binary-numbers") || "yes";
+  const showLabels = localStorage.getItem("binary-labels") || "yes";
 
   const isWord = type === "word";
 
@@ -900,22 +923,73 @@ function updateClockDisplay() {
 
   binaryClock.style.display = isWord ? "none" : "flex";
 
-  binaryClock.classList.remove("horizontal","vertical","show-values");
+  binaryClock.classList.remove(
+    "horizontal",
+    "vertical",
+    "show-values",
+    "hide-labels"
+  );
+
   binaryClock.classList.add(orientation);
 
   if (showNumbers === "yes") {
     binaryClock.classList.add("show-values");
   }
 
-  document.querySelectorAll(".binary-row").forEach(row => {
-    const count = row.id === "hoursRow" ? 5 : 6;
+  if (showLabels === "no") {
+    binaryClock.classList.add("hide-labels");
+  }
 
+  document.querySelectorAll(".binary-row").forEach(row => {
+    const cells = Array.from(row.children);
+
+    // Bei vertikaler Ausrichtung stehen die höchsten Werte oben.
+    // Bei horizontaler Ausrichtung stehen die kleinsten Werte links.
     if (orientation === "vertical") {
+      const emptyCell = cells.find(
+        cell => cell.classList.contains("binary-empty")
+      );
+
+      const realCells = cells.filter(
+        cell => !cell.classList.contains("binary-empty")
+      );
+
+      realCells.reverse();
+
+      row.innerHTML = "";
+
+      realCells.forEach(cell => row.appendChild(cell));
+
+      if (emptyCell) {
+        row.appendChild(emptyCell);
+      }
+
       row.style.gridTemplateColumns = "1fr";
-      row.style.gridTemplateRows = `repeat(${count}, 1fr)`;
+      row.style.gridTemplateRows = "repeat(6, 1fr)";
+
     } else {
+      // Horizontal: 1, 2, 4, 8, 16, 32 von links nach rechts.
+      // Bei Stunden folgt nach 16 die leere sechste Position.
+      const realCells = cells.filter(
+        cell => !cell.classList.contains("binary-empty")
+      );
+
+      const emptyCell = cells.find(
+        cell => cell.classList.contains("binary-empty")
+      );
+
+      row.innerHTML = "";
+
+      realCells.reverse().reverse();
+
+      realCells.forEach(cell => row.appendChild(cell));
+
+      if (emptyCell) {
+        row.appendChild(emptyCell);
+      }
+
       row.style.gridTemplateRows = "none";
-      row.style.gridTemplateColumns = `repeat(${count}, 1fr)`;
+      row.style.gridTemplateColumns = "repeat(6, 1fr)";
     }
   });
 }
@@ -955,6 +1029,7 @@ function updateClock() {
 const clockTypeSelect = document.getElementById("clockType");
 const orientationSelect = document.getElementById("binaryOrientation");
 const binaryNumbersSelect = document.getElementById("binaryNumbers");
+const binaryLabelsSelect = document.getElementById("binaryLabels");
 const languageSelect = document.getElementById("language");
 const lightSelect = document.getElementById("lightColor");
 const bgSelect = document.getElementById("backgroundColor");
@@ -967,6 +1042,7 @@ const settings = document.getElementById("settings");
 clockTypeSelect.value = localStorage.getItem("wortuhr-type") || "word";
 orientationSelect.value = localStorage.getItem("binary-orientation") || "horizontal";
 binaryNumbersSelect.value = localStorage.getItem("binary-numbers") || "yes";
+binaryLabelsSelect.value = localStorage.getItem("binary-labels") || "yes";
 languageSelect.value = localStorage.getItem("wortuhr-language") || "bern";
 lightSelect.value = localStorage.getItem("wortuhr-light") || "white";
 bgSelect.value = localStorage.getItem("wortuhr-bg") || "black";
@@ -1007,6 +1083,13 @@ orientationSelect.addEventListener("change",() => {
 
 binaryNumbersSelect.addEventListener("change",() => {
   localStorage.setItem("binary-numbers",binaryNumbersSelect.value);
+  updateClockDisplay();
+});
+
+/* BESCHRIFTUNGEN EIN- UND AUSBLENDEN */
+
+binaryLabelsSelect.addEventListener("change",() => {
+  localStorage.setItem("binary-labels",binaryLabelsSelect.value);
   updateClockDisplay();
 });
 
