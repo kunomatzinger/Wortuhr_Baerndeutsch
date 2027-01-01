@@ -994,36 +994,92 @@ function updateClockDisplay() {
   });
 }
 
-/* UHR AKTUALISIEREN */
+/* UHRART UND AUSRICHTUNG */
 
-let lastPhrase = "";
-
-function updateClock() {
-  const now = new Date();
+function updateClockDisplay() {
   const type = localStorage.getItem("wortuhr-type") || "word";
+  const orientation = localStorage.getItem("binary-orientation") || "horizontal";
+  const showNumbers = localStorage.getItem("binary-numbers") || "yes";
+  const showLabels = localStorage.getItem("binary-labels") || "yes";
 
-  updateClockDisplay();
+  const isWord = type === "word";
 
-  if (type === "binary") {
-    updateBinaryClock(now);
-    return;
+  document.getElementById("wordClock").style.display =
+    isWord ? "block" : "none";
+
+  const binaryClock = document.getElementById("binaryClock");
+
+  binaryClock.style.display = isWord ? "none" : "flex";
+
+  binaryClock.classList.remove(
+    "horizontal",
+    "vertical",
+    "show-values",
+    "hide-labels"
+  );
+
+  binaryClock.classList.add(orientation);
+
+  if (showNumbers === "yes") {
+    binaryClock.classList.add("show-values");
   }
 
-  const hour = now.getHours() % 12;
-  const minute = Math.floor(now.getMinutes() / 5) * 5;
-  const language = localStorage.getItem("wortuhr-language") || "bern";
-
-  const words = getTimeWords(hour,minute,language);
-  const phraseKey = language + "-" + hour + "-" + minute;
-
-  if (phraseKey !== lastPhrase) {
-    buildMatrix(words,phraseKey);
-    lastPhrase = phraseKey;
+  if (showLabels === "no") {
+    binaryClock.classList.add("hide-labels");
   }
 
-  updateDots(now.getMinutes());
+  document.querySelectorAll(".binary-row").forEach(row => {
+
+    // Die Reihenfolge nur ändern, wenn die Ausrichtung wechselt.
+    if (row.dataset.orientation !== orientation) {
+
+      const cells = Array.from(row.children);
+
+      const emptyCell = cells.find(cell =>
+        cell.classList.contains("binary-empty")
+      );
+
+      const realCells = cells.filter(cell =>
+        !cell.classList.contains("binary-empty")
+      );
+
+      // Binärwerte anhand ihres Zahlenwerts sortieren.
+      // Horizontal: 1, 2, 4, 8, 16, 32 von links nach rechts.
+      // Vertikal: 32, 16, 8, 4, 2, 1 von oben nach unten.
+      realCells.sort((a, b) => {
+        const bitA = Number(a.querySelector(".binary-dot").dataset.bit);
+        const bitB = Number(b.querySelector(".binary-dot").dataset.bit);
+
+        return orientation === "vertical"
+          ? bitB - bitA
+          : bitA - bitB;
+      });
+
+      // Reihenfolge einmalig neu aufbauen.
+      row.innerHTML = "";
+
+      realCells.forEach(cell => {
+        row.appendChild(cell);
+      });
+
+      // Die leere sechste Stundenposition bleibt erhalten.
+      if (emptyCell) {
+        row.appendChild(emptyCell);
+      }
+
+      row.dataset.orientation = orientation;
+    }
+
+    if (orientation === "vertical") {
+      row.style.gridTemplateColumns = "1fr";
+      row.style.gridTemplateRows = "repeat(6, 1fr)";
+    } else {
+      row.style.gridTemplateRows = "none";
+      row.style.gridTemplateColumns = "repeat(6, 1fr)";
+    }
+  });
 }
-
+  
 /* EINSTELLUNGEN LADEN */
 
 const clockTypeSelect = document.getElementById("clockType");
