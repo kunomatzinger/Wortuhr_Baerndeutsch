@@ -52,6 +52,34 @@ body {
   filter: brightness(var(--brightness));
   user-select: none;
   -webkit-user-select: none;
+  cursor: pointer;
+}
+/* =================================
+   EINSTELLUNGSBUTTON
+================================= */
+#openSettings {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  z-index: 10;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #444;
+  border-radius: 50%;
+  background: rgba(25,25,25,.8);
+  color: white;
+  font-size: 23px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* =================================
+   WORTUHR
+================================= */
+#wordClock {
+  width: 100%;
+  height: 100%;
 }
 #matrix {
   width: 100%;
@@ -76,7 +104,6 @@ body {
   color: var(--light);
   text-shadow: 0 0 8px var(--glow);
 }
-/* Wortuhr-Minutenpunkte */
 .dot {
   position: absolute;
   width: clamp(11px, 1.8vw, 18px);
@@ -93,26 +120,62 @@ body {
 #dot2 { top: -6%; right: -6%; }
 #dot3 { bottom: -6%; right: -6%; }
 #dot4 { bottom: -6%; left: -6%; }
-/* Binäre Uhr */
+/* =================================
+   BINÄRE UHR
+================================= */
 #binaryClock {
   display: none;
   width: 100%;
   height: 100%;
-  flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 7%;
 }
-#binaryClock.visible {
+#binaryClock.horizontal {
+  flex-direction: column;
+}
+#binaryClock.vertical {
+  flex-direction: row;
+  gap: 3%;
+}
+.binary-group {
   display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.horizontal .binary-group {
+  width: 90%;
+  flex-direction: column;
+  gap: 12px;
+}
+.vertical .binary-group {
+  flex: 1;
+  height: 90%;
+  flex-direction: column;
+  gap: 12px;
+}
+.binary-label {
+  color: white;
+  opacity: .55;
+  font-size: clamp(10px, 1.8vw, 16px);
+  letter-spacing: 3px;
+  text-align: center;
 }
 .binary-row {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  width: 90%;
-  gap: 3%;
   align-items: center;
   justify-items: center;
+}
+.horizontal .binary-row {
+  width: 100%;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3%;
+}
+.vertical .binary-row {
+  height: 80%;
+  grid-template-rows: repeat(6, 1fr);
+  grid-template-columns: 1fr;
+  gap: 5%;
 }
 .binary-dot {
   width: 100%;
@@ -121,6 +184,9 @@ body {
   border-radius: 50%;
   background: var(--dim);
   transition: background .15s, box-shadow .15s;
+}
+.vertical .binary-dot {
+  width: min(5vw, 42px);
 }
 .binary-dot.hours.on {
   background: var(--hours);
@@ -134,15 +200,9 @@ body {
   background: var(--seconds);
   box-shadow: 0 0 12px var(--seconds-glow);
 }
-.binary-label {
-  width: 90%;
-  text-align: center;
-  font-size: clamp(10px, 1.8vw, 16px);
-  letter-spacing: 3px;
-  opacity: .5;
-  margin-top: -5%;
-}
-/* Einstellungen */
+/* =================================
+   EINSTELLUNGSMENÜ
+================================= */
 #settings {
   display: none;
   position: fixed;
@@ -151,7 +211,7 @@ body {
   background: rgba(0,0,0,.97);
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: 20px;
   overflow-y: auto;
 }
 #settings.visible {
@@ -167,6 +227,14 @@ body {
   font-size: 23px;
   font-weight: 500;
   margin: 0 0 24px;
+}
+.panel h3 {
+  font-size: 15px;
+  font-weight: 500;
+  color: #aaa;
+  margin: 22px 0 10px;
+  border-top: 1px solid #333;
+  padding-top: 16px;
 }
 .panel label {
   display: block;
@@ -195,29 +263,35 @@ body {
   background: white;
   border: 0;
 }
-.setting-section {
-  border-top: 1px solid #333;
-  margin-top: 22px;
-  padding-top: 5px;
-}
 </style>
 </head>
 <body>
+<!-- EINSTELLUNGSBUTTON -->
+<button id="openSettings" aria-label="Einstellungen öffnen">⚙</button>
+<!-- UHR -->
 <div id="clock">
-  <!-- Wortuhr -->
-  <div id="matrix"></div>
-  <div class="dot" id="dot1"></div>
-  <div class="dot" id="dot2"></div>
-  <div class="dot" id="dot3"></div>
-  <div class="dot" id="dot4"></div>
-  <!-- Binäre Uhr -->
-  <div id="binaryClock">
-    <div class="binary-label">STUNDEN</div>
-    <div class="binary-row" id="hoursRow"></div>
-    <div class="binary-label">MINUTEN</div>
-    <div class="binary-row" id="minutesRow"></div>
-    <div class="binary-label">SEKUNDEN</div>
-    <div class="binary-row" id="secondsRow"></div>
+  <!-- WORTUHR -->
+  <div id="wordClock">
+    <div id="matrix"></div>
+    <div class="dot" id="dot1"></div>
+    <div class="dot" id="dot2"></div>
+    <div class="dot" id="dot3"></div>
+    <div class="dot" id="dot4"></div>
+  </div>
+  <!-- BINÄRE UHR -->
+  <div id="binaryClock" class="horizontal">
+    <div class="binary-group">
+      <div class="binary-label">STUNDEN</div>
+      <div class="binary-row" id="hoursRow"></div>
+    </div>
+    <div class="binary-group">
+      <div class="binary-label">MINUTEN</div>
+      <div class="binary-row" id="minutesRow"></div>
+    </div>
+    <div class="binary-group">
+      <div class="binary-label">SEKUNDEN</div>
+      <div class="binary-row" id="secondsRow"></div>
+    </div>
   </div>
 </div>
 <!-- EINSTELLUNGEN -->
@@ -229,7 +303,9 @@ body {
       <option value="word">Wortuhr</option>
       <option value="binary">Binäre Uhr</option>
     </select>
+    <!-- WORTUHR EINSTELLUNGEN -->
     <div id="wordSettings">
+      <h3>Wortuhr</h3>
       <label for="language">Sprache</label>
       <select id="language">
         <option value="bern">Bärndütsch</option>
@@ -247,7 +323,14 @@ body {
         <option value="blue">Blau</option>
       </select>
     </div>
-    <div id="binarySettings" class="setting-section">
+    <!-- BINÄRE UHR EINSTELLUNGEN -->
+    <div id="binarySettings">
+      <h3>Binäre Uhr</h3>
+      <label for="binaryOrientation">Ausrichtung</label>
+      <select id="binaryOrientation">
+        <option value="horizontal">Horizontal</option>
+        <option value="vertical">Vertikal</option>
+      </select>
       <label for="hoursColor">Stundenfarbe</label>
       <select id="hoursColor">
         <option value="red">Rot</option>
@@ -273,6 +356,8 @@ body {
         <option value="blue">Blau</option>
       </select>
     </div>
+    <!-- ALLGEMEINE EINSTELLUNGEN -->
+    <h3>Allgemein</h3>
     <label for="backgroundColor">Hintergrundfarbe</label>
     <select id="backgroundColor">
       <option value="black">Schwarz</option>
@@ -311,6 +396,7 @@ const colorGlow = {
    FARBEN ANWENDEN
 ================================================ */
 function applyColors() {
+  const root = document.documentElement;
   const light =
     localStorage.getItem("wortuhr-light") || "white";
   const bg =
@@ -321,7 +407,6 @@ function applyColors() {
     localStorage.getItem("binary-minutes") || "blue";
   const seconds =
     localStorage.getItem("binary-seconds") || "green";
-  const root = document.documentElement;
   root.style.setProperty("--light", colors[light]);
   root.style.setProperty("--bg", colors[bg]);
   root.style.setProperty("--glow", colorGlow[light]);
@@ -417,10 +502,7 @@ function frenchTime(hour, minute) {
     55: ["MOINS","CINQ"]
   };
   return [
-    "IL",
-    "EST",
-    name,
-    unit,
+    "IL","EST",name,unit,
     ...(phrases[minute] || [])
   ];
 }
@@ -504,18 +586,12 @@ function romanshTime(hour, minute) {
 ================================================ */
 function getTimeWords(hour, minute, language) {
   switch (language) {
-    case "bern":
-      return berneseTime(hour, minute);
-    case "fr":
-      return frenchTime(hour, minute);
-    case "en":
-      return englishTime(hour, minute);
-    case "it":
-      return italianTime(hour, minute);
-    case "rm":
-      return romanshTime(hour, minute);
-    default:
-      return berneseTime(hour, minute);
+    case "bern": return berneseTime(hour, minute);
+    case "fr": return frenchTime(hour, minute);
+    case "en": return englishTime(hour, minute);
+    case "it": return italianTime(hour, minute);
+    case "rm": return romanshTime(hour, minute);
+    default: return berneseTime(hour, minute);
   }
 }
 /* ================================================
@@ -551,16 +627,11 @@ function buildMatrix(words, phraseKey) {
   );
   for (let i = availableRows.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
-    [
-      availableRows[i],
-      availableRows[j]
-    ] = [
-      availableRows[j],
-      availableRows[i]
-    ];
+    [availableRows[i],availableRows[j]] =
+      [availableRows[j],availableRows[i]];
   }
   const selectedRows = availableRows
-    .slice(0, Math.min(words.length,size))
+    .slice(0,Math.min(words.length,size))
     .sort((a,b) => a-b);
   words.slice(0,size).forEach((word,index) => {
     const row = selectedRows[index];
@@ -606,31 +677,32 @@ function updateDots(minute) {
 ================================================ */
 function createBinaryDots() {
   const rows = [
-    {id:"hoursRow", count:6, type:"hours"},
-    {id:"minutesRow", count:6, type:"minutes"},
-    {id:"secondsRow", count:6, type:"seconds"}
+    {id:"hoursRow",type:"hours"},
+    {id:"minutesRow",type:"minutes"},
+    {id:"secondsRow",type:"seconds"}
   ];
   rows.forEach(row => {
     const container = document.getElementById(row.id);
     container.innerHTML = "";
-    for (let i = 0; i < row.count; i++) {
+    for (let bit = 5; bit >= 0; bit--) {
       const dot = document.createElement("div");
       dot.className = "binary-dot " + row.type;
-      dot.dataset.bit = String(5-i);
+      dot.dataset.bit = bit;
       container.appendChild(dot);
     }
   });
 }
 /* ================================================
-   ZAHL IN BINÄR ANZEIGEN
+   BINÄRE ZAHL ANZEIGEN
 ================================================ */
-function updateBinaryRow(id, value) {
+function updateBinaryRow(id,value) {
   const dots = document.querySelectorAll(
     "#" + id + " .binary-dot"
   );
   dots.forEach(dot => {
     const bit = Number(dot.dataset.bit);
-    const active = (value & (1 << bit)) !== 0;
+    const active =
+      (value & (1 << bit)) !== 0;
     dot.classList.toggle("on",active);
   });
 }
@@ -643,22 +715,33 @@ function updateBinaryClock(now) {
   updateBinaryRow("secondsRow",now.getSeconds());
 }
 /* ================================================
+   UHRART UND AUSRICHTUNG
+================================================ */
+function updateClockDisplay() {
+  const type =
+    localStorage.getItem("wortuhr-type") || "word";
+  const orientation =
+    localStorage.getItem("binary-orientation") || "horizontal";
+  const isWord = type === "word";
+  document.getElementById("wordClock").style.display =
+    isWord ? "block" : "none";
+  const binaryClock =
+    document.getElementById("binaryClock");
+  binaryClock.style.display =
+    isWord ? "none" : "flex";
+  binaryClock.classList.remove("horizontal","vertical");
+  binaryClock.classList.add(orientation);
+}
+/* ================================================
    UHR AKTUALISIEREN
 ================================================ */
 let lastPhrase = "";
 function updateClock() {
   const now = new Date();
-  const clockType =
+  const type =
     localStorage.getItem("wortuhr-type") || "word";
-  const wordClock = clockType === "word";
-  document.getElementById("matrix").style.display =
-    wordClock ? "grid" : "none";
-  document.querySelectorAll(".dot").forEach(dot => {
-    dot.style.display = wordClock ? "block" : "none";
-  });
-  document.getElementById("binaryClock")
-    .classList.toggle("visible",!wordClock);
-  if (!wordClock) {
+  updateClockDisplay();
+  if (type === "binary") {
     updateBinaryClock(now);
     return;
   }
@@ -678,45 +761,48 @@ function updateClock() {
   updateDots(now.getMinutes());
 }
 /* ================================================
-   EINSTELLUNGEN
+   EINSTELLUNGEN LADEN
 ================================================ */
+const clockTypeSelect =
+  document.getElementById("clockType");
+const orientationSelect =
+  document.getElementById("binaryOrientation");
 const languageSelect =
   document.getElementById("language");
 const lightSelect =
   document.getElementById("lightColor");
 const bgSelect =
   document.getElementById("backgroundColor");
-const brightnessSlider =
-  document.getElementById("brightness");
-const clockTypeSelect =
-  document.getElementById("clockType");
 const hoursColorSelect =
   document.getElementById("hoursColor");
 const minutesColorSelect =
   document.getElementById("minutesColor");
 const secondsColorSelect =
   document.getElementById("secondsColor");
+const brightnessSlider =
+  document.getElementById("brightness");
 const settings =
   document.getElementById("settings");
-/* Gespeicherte Einstellungen laden */
+clockTypeSelect.value =
+  localStorage.getItem("wortuhr-type") || "word";
+orientationSelect.value =
+  localStorage.getItem("binary-orientation") || "horizontal";
 languageSelect.value =
   localStorage.getItem("wortuhr-language") || "bern";
 lightSelect.value =
   localStorage.getItem("wortuhr-light") || "white";
 bgSelect.value =
   localStorage.getItem("wortuhr-bg") || "black";
-brightnessSlider.value =
-  localStorage.getItem("wortuhr-brightness") || "1";
-clockTypeSelect.value =
-  localStorage.getItem("wortuhr-type") || "word";
 hoursColorSelect.value =
   localStorage.getItem("binary-hours") || "red";
 minutesColorSelect.value =
   localStorage.getItem("binary-minutes") || "blue";
 secondsColorSelect.value =
   localStorage.getItem("binary-seconds") || "green";
+brightnessSlider.value =
+  localStorage.getItem("wortuhr-brightness") || "1";
 /* ================================================
-   EINSTELLUNGEN ANZEIGEN
+   EINSTELLUNGSBEREICHE ANZEIGEN
 ================================================ */
 function updateSettingsVisibility() {
   const isWord =
@@ -734,9 +820,19 @@ clockTypeSelect.addEventListener("change",() => {
     "wortuhr-type",
     clockTypeSelect.value
   );
-  updateSettingsVisibility();
   lastPhrase = "";
+  updateSettingsVisibility();
   updateClock();
+});
+/* ================================================
+   BINÄRE AUSRICHTUNG
+================================================ */
+orientationSelect.addEventListener("change",() => {
+  localStorage.setItem(
+    "binary-orientation",
+    orientationSelect.value
+  );
+  updateClockDisplay();
 });
 /* ================================================
    SPRACHE
@@ -810,11 +906,14 @@ brightnessSlider.addEventListener("input",() => {
 /* ================================================
    EINSTELLUNGEN ÖFFNEN
 ================================================ */
+function openSettings() {
+  updateSettingsVisibility();
+  settings.classList.add("visible");
+}
+document.getElementById("openSettings")
+  .addEventListener("click",openSettings);
 document.getElementById("clock")
-  .addEventListener("click",() => {
-    updateSettingsVisibility();
-    settings.classList.add("visible");
-  });
+  .addEventListener("click",openSettings);
 /* ================================================
    EINSTELLUNGEN SCHLIESSEN
 ================================================ */
