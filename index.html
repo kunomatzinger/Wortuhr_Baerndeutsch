@@ -8,77 +8,358 @@
 <meta name="apple-mobile-web-app-title" content="Wortuhr">
 <meta name="theme-color" content="#000000">
 <title>Wortuhr und Binäre Uhr</title>
+
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--bg:#000;--light:#fff;--dim:#292929;--glow:rgba(255,255,255,.6);--brightness:1;--hours:#ff2424;--minutes:#258aff;--seconds:#20e060;--hours-glow:rgba(255,36,36,.65);--minutes-glow:rgba(37,138,255,.65);--seconds-glow:rgba(32,224,96,.65)}
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--light);font-family:Arial,Helvetica,sans-serif}
-body{display:flex;justify-content:center;align-items:center;min-height:100vh;min-height:100dvh;touch-action:manipulation}
-#clock{position:relative;width:min(78vw,72vh,700px);width:min(78vw,72dvh,700px);aspect-ratio:1;filter:brightness(var(--brightness));user-select:none;-webkit-user-select:none;cursor:pointer}
-#openSettings{position:fixed;top:15px;right:15px;z-index:10;width:42px;height:42px;border:1px solid #444;border-radius:50%;background:rgba(25,25,25,.8);color:white;font-size:23px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-#wordClock{width:100%;height:100%}
-#matrix{width:100%;height:100%;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(12,1fr);align-items:center;justify-items:center}
-.letter{display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:clamp(12px,min(2.8vw,2.8dvh),27px);font-weight:600;line-height:1;transition:color .2s,text-shadow .2s}
-.letter.on{color:var(--light);text-shadow:0 0 8px var(--glow)}
-.dot{position:absolute;width:clamp(11px,1.8vw,18px);height:clamp(11px,1.8vw,18px);border-radius:50%;background:var(--dim);transition:background .2s,box-shadow .2s}
-.dot.on{background:var(--light);box-shadow:0 0 10px var(--glow)}
-#dot1{top:-6%;left:-6%}#dot2{top:-6%;right:-6%}#dot3{bottom:-6%;right:-6%}#dot4{bottom:-6%;left:-6%}
-#binaryClock{display:none;width:100%;height:100%;justify-content:center;align-items:center;gap:7%}
-#binaryClock.horizontal{flex-direction:column}#binaryClock.vertical{flex-direction:row;gap:3%}
-.binary-group{display:flex;justify-content:center;align-items:center}
-.horizontal .binary-group{width:90%;flex-direction:column;gap:12px}
-.vertical .binary-group{flex:1;height:90%;flex-direction:column;gap:12px}
-.binary-label,.binary-value{color:white;opacity:.55;font-size:clamp(10px,1.8vw,16px);font-weight:500;letter-spacing:3px;text-align:center}
-.binary-label{display:block}.binary-value{display:none;min-width:20px}
-#binaryClock.show-values .binary-value{display:block}#binaryClock.hide-labels .binary-label{display:none}
-.binary-row{display:grid;align-items:center;justify-items:center;width:100%}
-.horizontal .binary-row{gap:3%}.vertical .binary-row{height:80%;gap:5%}
-.binary-cell{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
-.horizontal .binary-cell{flex-direction:column;gap:8px}.vertical .binary-cell{flex-direction:row-reverse;gap:8px}
-.binary-dot{width:100%;max-width:48px;aspect-ratio:1;border-radius:50%;background:var(--dim);transition:background .15s,box-shadow .15s;flex-shrink:0}
+
+:root{
+--bg:#000;
+--light:#fff;
+--dim:#292929;
+--glow:rgba(255,255,255,.6);
+--brightness:1;
+--hours:#ff2424;
+--minutes:#258aff;
+--seconds:#20e060;
+--hours-glow:rgba(255,36,36,.65);
+--minutes-glow:rgba(37,138,255,.65);
+--seconds-glow:rgba(32,224,96,.65)
+}
+
+html,body{
+margin:0;
+padding:0;
+width:100%;
+height:100%;
+overflow:hidden;
+background:var(--bg);
+color:var(--light);
+font-family:Arial,Helvetica,sans-serif
+}
+
+body{
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+min-height:100dvh;
+touch-action:manipulation
+}
+
+#clock{
+position:relative;
+width:min(78vw,72dvh,700px);
+aspect-ratio:1;
+filter:brightness(var(--brightness));
+user-select:none;
+-webkit-user-select:none;
+cursor:pointer
+}
+
+#openSettings{
+position:fixed;
+top:15px;
+right:15px;
+z-index:10;
+width:42px;
+height:42px;
+border:1px solid #444;
+border-radius:50%;
+background:rgba(25,25,25,.8);
+color:white;
+font-size:23px;
+cursor:pointer;
+display:flex;
+align-items:center;
+justify-content:center
+}
+
+#wordClock{
+width:100%;
+height:100%
+}
+
+#matrix{
+width:100%;
+height:100%;
+display:grid;
+grid-template-columns:repeat(12,1fr);
+grid-template-rows:repeat(12,1fr);
+align-items:center;
+justify-items:center
+}
+
+.letter{
+display:flex;
+align-items:center;
+justify-content:center;
+color:var(--dim);
+font-size:clamp(12px,min(2.8vw,2.8dvh),27px);
+font-weight:600;
+line-height:1;
+transition:color .2s,text-shadow .2s
+}
+
+.letter.on{
+color:var(--light);
+text-shadow:0 0 8px var(--glow)
+}
+
+.dot{
+position:absolute;
+width:clamp(11px,1.8vw,18px);
+height:clamp(11px,1.8vw,18px);
+border-radius:50%;
+background:var(--dim);
+transition:background .2s,box-shadow .2s
+}
+
+.dot.on{
+background:var(--light);
+box-shadow:0 0 10px var(--glow)
+}
+
+#dot1{top:-6%;left:-6%}
+#dot2{top:-6%;right:-6%}
+#dot3{bottom:-6%;right:-6%}
+#dot4{bottom:-6%;left:-6%}
+
+#binaryClock{
+display:none;
+width:100%;
+height:100%;
+justify-content:center;
+align-items:center;
+gap:7%
+}
+
+#binaryClock.horizontal{flex-direction:column}
+#binaryClock.vertical{
+flex-direction:row;
+gap:3%
+}
+
+.binary-group{
+display:flex;
+justify-content:center;
+align-items:center
+}
+
+.horizontal .binary-group{
+width:90%;
+flex-direction:column;
+gap:12px
+}
+
+.vertical .binary-group{
+flex:1;
+height:90%;
+flex-direction:column;
+gap:12px
+}
+
+.binary-label,
+.binary-value{
+color:white;
+opacity:.55;
+font-size:clamp(10px,1.8vw,16px);
+font-weight:500;
+letter-spacing:3px;
+text-align:center
+}
+
+.binary-label{display:block}
+.binary-value{
+display:none;
+min-width:20px
+}
+
+#binaryClock.show-values .binary-value{display:block}
+#binaryClock.hide-labels .binary-label{display:none}
+
+.binary-row{
+display:grid;
+align-items:center;
+justify-items:center;
+width:100%
+}
+
+.horizontal .binary-row{gap:3%}
+.vertical .binary-row{
+height:80%;
+gap:5%
+}
+
+.binary-cell{
+display:flex;
+align-items:center;
+justify-content:center;
+width:100%;
+height:100%
+}
+
+.horizontal .binary-cell{
+flex-direction:column;
+gap:8px
+}
+
+.vertical .binary-cell{
+flex-direction:row-reverse;
+gap:8px
+}
+
+.binary-dot{
+width:100%;
+max-width:48px;
+aspect-ratio:1;
+border-radius:50%;
+background:var(--dim);
+transition:background .15s,box-shadow .15s;
+flex-shrink:0
+}
+
 .vertical .binary-dot{width:min(5vw,42px)}
-.binary-dot.hours.on{background:var(--hours);box-shadow:0 0 12px var(--hours-glow)}
-.binary-dot.minutes.on{background:var(--minutes);box-shadow:0 0 12px var(--minutes-glow)}
-.binary-dot.seconds.on{background:var(--seconds);box-shadow:0 0 12px var(--seconds-glow)}
+
+.binary-dot.hours.on{
+background:var(--hours);
+box-shadow:0 0 12px var(--hours-glow)
+}
+
+.binary-dot.minutes.on{
+background:var(--minutes);
+box-shadow:0 0 12px var(--minutes-glow)
+}
+
+.binary-dot.seconds.on{
+background:var(--seconds);
+box-shadow:0 0 12px var(--seconds-glow)
+}
+
 .binary-empty{visibility:hidden}
-#settings{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.97);align-items:center;justify-content:center;padding:20px;overflow-y:auto}
-#settings.visible{display:flex}.panel{width:min(360px,90vw);color:white;font-size:16px;padding:10px 0}
-.panel h2{font-size:23px;font-weight:500;margin:0 0 24px}.panel h3{font-size:15px;font-weight:500;color:#aaa;margin:22px 0 10px;border-top:1px solid #333;padding-top:16px}
-.panel label{display:block;margin:17px 0 8px}.panel select,.panel input,.panel button{width:100%;font-size:16px;padding:12px;color:white;background:#171717;border:1px solid #555;border-radius:6px}
-.panel input{padding:0}.panel button{margin-top:20px;cursor:pointer}#closeSettings{color:black;background:white;border:0}
-@media(max-width:500px){#clock{width:min(82vw,65dvh)}.vertical .binary-dot{width:min(4vw,30px)}.vertical .binary-cell{gap:4px}.binary-label,.binary-value{letter-spacing:1px}}
+
+/* EINSTELLUNGEN */
+#settings{
+display:none;
+position:fixed;
+inset:0;
+z-index:20;
+background:rgba(0,0,0,.97);
+align-items:flex-start;
+justify-content:center;
+padding:20px;
+padding-top:max(20px,env(safe-area-inset-top));
+padding-bottom:max(20px,env(safe-area-inset-bottom));
+overflow-y:auto;
+-webkit-overflow-scrolling:touch;
+overscroll-behavior:contain
+}
+
+#settings.visible{display:flex}
+
+.panel{
+width:min(360px,90vw);
+max-height:none;
+color:white;
+font-size:16px;
+padding:10px 0;
+margin:auto;
+flex-shrink:0
+}
+
+.panel h2{
+font-size:23px;
+font-weight:500;
+margin:0 0 24px
+}
+
+.panel h3{
+font-size:15px;
+font-weight:500;
+color:#aaa;
+margin:22px 0 10px;
+border-top:1px solid #333;
+padding-top:16px
+}
+
+.panel label{
+display:block;
+margin:17px 0 8px
+}
+
+.panel select,
+.panel input,
+.panel button{
+width:100%;
+font-size:16px;
+padding:12px;
+color:white;
+background:#171717;
+border:1px solid #555;
+border-radius:6px;
+min-height:44px;
+touch-action:manipulation
+}
+
+.panel input{padding:0}
+
+.panel button{
+margin-top:20px;
+cursor:pointer
+}
+
+#closeSettings{
+color:black;
+background:white;
+border:0
+}
+
+@media(max-width:500px){
+#clock{width:min(82vw,65dvh)}
+.vertical .binary-dot{width:min(4vw,30px)}
+.vertical .binary-cell{gap:4px}
+.binary-label,.binary-value{letter-spacing:1px}
+.panel{width:min(360px,90vw)}
+}
 </style>
 </head>
+
 <body>
 
 <button id="openSettings" aria-label="Einstellungen öffnen">⚙</button>
 
 <div id="clock">
-  <div id="wordClock">
-    <div id="matrix"></div>
-    <div class="dot" id="dot1"></div>
-    <div class="dot" id="dot2"></div>
-    <div class="dot" id="dot3"></div>
-    <div class="dot" id="dot4"></div>
-  </div>
 
-  <div id="binaryClock" class="horizontal">
-    <div class="binary-group">
-      <div class="binary-label">STUNDEN</div>
-      <div class="binary-row" id="hoursRow"></div>
-    </div>
-    <div class="binary-group">
-      <div class="binary-label">MINUTEN</div>
-      <div class="binary-row" id="minutesRow"></div>
-    </div>
-    <div class="binary-group">
-      <div class="binary-label">SEKUNDEN</div>
-      <div class="binary-row" id="secondsRow"></div>
-    </div>
-  </div>
+<div id="wordClock">
+<div id="matrix"></div>
+<div class="dot" id="dot1"></div>
+<div class="dot" id="dot2"></div>
+<div class="dot" id="dot3"></div>
+<div class="dot" id="dot4"></div>
+</div>
+
+<div id="binaryClock" class="horizontal">
+
+<div class="binary-group">
+<div class="binary-label">STUNDEN</div>
+<div class="binary-row" id="hoursRow"></div>
+</div>
+
+<div class="binary-group">
+<div class="binary-label">MINUTEN</div>
+<div class="binary-row" id="minutesRow"></div>
+</div>
+
+<div class="binary-group">
+<div class="binary-label">SEKUNDEN</div>
+<div class="binary-row" id="secondsRow"></div>
+</div>
+
+</div>
 </div>
 
 <div id="settings">
 <div class="panel">
+
 <h2>Uhreinstellungen</h2>
 
 <label for="clockType">Uhr auswählen</label>
@@ -88,7 +369,9 @@ body{display:flex;justify-content:center;align-items:center;min-height:100vh;min
 </select>
 
 <div id="wordSettings">
+
 <h3>Wortuhr</h3>
+
 <label for="language">Sprache</label>
 <select id="language">
 <option value="bern">Bärndütsch</option>
@@ -106,9 +389,11 @@ body{display:flex;justify-content:center;align-items:center;min-height:100vh;min
 <option value="yellow">Gelb</option>
 <option value="blue">Blau</option>
 </select>
+
 </div>
 
 <div id="binarySettings">
+
 <h3>Binäre Uhr</h3>
 
 <label for="binaryOrientation">Ausrichtung</label>
@@ -155,6 +440,7 @@ body{display:flex;justify-content:center;align-items:center;min-height:100vh;min
 <option value="yellow">Gelb</option>
 <option value="blue">Blau</option>
 </select>
+
 </div>
 
 <h3>Allgemein</h3>
@@ -173,6 +459,7 @@ body{display:flex;justify-content:center;align-items:center;min-height:100vh;min
 
 <button id="fullscreen">Vollbild einschalten</button>
 <button id="closeSettings">Fertig</button>
+
 </div>
 </div>
 
@@ -196,6 +483,7 @@ blue:"rgba(37,138,255,.65)"
 
 function applyColors(){
 const r=document.documentElement;
+
 const light=localStorage.getItem("wortuhr-light")||"white";
 const bg=localStorage.getItem("wortuhr-bg")||"black";
 const h=localStorage.getItem("binary-hours")||"red";
@@ -205,9 +493,11 @@ const s=localStorage.getItem("binary-seconds")||"green";
 r.style.setProperty("--light",colors[light]);
 r.style.setProperty("--bg",colors[bg]);
 r.style.setProperty("--glow",colorGlow[light]);
+
 r.style.setProperty("--hours",colors[h]);
 r.style.setProperty("--minutes",colors[m]);
 r.style.setProperty("--seconds",colors[s]);
+
 r.style.setProperty("--hours-glow",colorGlow[h]);
 r.style.setProperty("--minutes-glow",colorGlow[m]);
 r.style.setProperty("--seconds-glow",colorGlow[s]);
@@ -229,6 +519,7 @@ return hourNames[l][h%12];
 
 function berneseTime(h,m){
 if(m>=25)h=(h+1)%12;
+
 const p={
 0:[],
 5:["FÜF","AB"],
@@ -243,13 +534,16 @@ const p={
 50:["ZÄÄ","VOR"],
 55:["FÜF","VOR"]
 };
+
 return["ES","ESCH",...(p[m]||[]),hourWord("bern",h)];
 }
 
 function frenchTime(h,m){
 if(m>=35)h=(h+1)%12;
+
 const n=hourWord("fr",h);
 const u=h===1?"HEURE":"HEURES";
+
 const p={
 0:[],
 5:["ET","CINQ"],
@@ -264,11 +558,13 @@ const p={
 50:["MOINS","DIX"],
 55:["MOINS","CINQ"]
 };
+
 return["IL","EST",n,u,...(p[m]||[])];
 }
 
 function englishTime(h,m){
 if(m>=35)h=(h+1)%12;
+
 const p={
 0:[hourWord("en",h),"OCLOCK"],
 5:["FIVE","PAST",hourWord("en",h)],
@@ -283,11 +579,13 @@ const p={
 50:["TEN","TO",hourWord("en",h)],
 55:["FIVE","TO",hourWord("en",h)]
 };
+
 return["IT","IS",...(p[m]||[])];
 }
 
 function italianTime(h,m){
 if(m>=35)h=(h+1)%12;
+
 const p={
 0:[hourWord("it",h)],
 5:[hourWord("it",h),"E","CINQUE"],
@@ -302,11 +600,13 @@ const p={
 50:["MENO","DIECI",hourWord("it",h)],
 55:["MENO","CINQUE",hourWord("it",h)]
 };
+
 return h===1?["È","L'UNA"]:["SONO","LE",...(p[m]||[])];
 }
 
 function romanshTime(h,m){
 if(m>=35)h=(h+1)%12;
+
 const p={
 0:[hourWord("rm",h)],
 5:["PASSAN","TSCHINC",hourWord("rm",h)],
@@ -321,11 +621,18 @@ const p={
 50:["MANCA","TIEU",hourWord("rm",h)],
 55:["MANCA","TSCHINC",hourWord("rm",h)]
 };
+
 return["IGL","È",...(p[m]||[])];
 }
 
 function getTimeWords(h,m,l){
-return({bern:berneseTime,fr:frenchTime,en:englishTime,it:italianTime,rm:romanshTime}[l]||berneseTime)(h,m);
+return({
+bern:berneseTime,
+fr:frenchTime,
+en:englishTime,
+it:italianTime,
+rm:romanshTime
+}[l]||berneseTime)(h,m);
 }
 
 const matrix=document.getElementById("matrix");
@@ -337,7 +644,15 @@ return filler[(r*7+c*11)%filler.length];
 
 function buildMatrix(words,key){
 const size=12;
-const cells=Array.from({length:size},(_,r)=>Array.from({length:size},(_,c)=>fillerLetter(r,c)));
+
+const cells=Array.from(
+{length:size},
+(_,r)=>Array.from(
+{length:size},
+(_,c)=>fillerLetter(r,c)
+)
+);
+
 const active=new Set();
 let seed=0;
 const st=key+words.join("-");
@@ -362,21 +677,28 @@ const selected=rows.slice(0,Math.min(words.length,size)).sort((a,b)=>a-b);
 
 words.slice(0,size).forEach((w,i)=>{
 const r=selected[i];
+
 if(w.length>size)return;
+
 const start=Math.floor(random()*(size-w.length+1));
 
 [...w].forEach((ch,j)=>{
 cells[r][start+j]=ch;
-active.add(r+","+ (start+j));
+active.add(r+","+(start+j));
 });
 });
 
 matrix.innerHTML="";
+
 cells.forEach((row,r)=>row.forEach((ch,c)=>{
 const s=document.createElement("span");
 s.className="letter";
 s.textContent=ch;
-if(active.has(r+","+c))s.classList.add("on");
+
+if(active.has(r+","+c)){
+s.classList.add("on");
+}
+
 matrix.appendChild(s);
 }));
 }
@@ -437,11 +759,12 @@ updateBinaryRow("minutesRow",now.getMinutes());
 updateBinaryRow("secondsRow",now.getSeconds());
 }
 
-/* KORRIGIERT:
-   Die Zellreihenfolge wird nur beim Wechsel der Ausrichtung geändert.
-   Vertikal: höchste Binärstelle oben, niedrigste unten.
-   Gelesen wird von unten nach oben. */
+/* Die Reihenfolge wird nur bei einem Wechsel der Ausrichtung geändert.
+   Vertikal stehen die höchsten Binärstellen oben.
+   Der leere Stundenplatz kommt vertikal nach oben, damit die
+   Stundenpunkte auf derselben Höhe wie Minuten und Sekunden beginnen. */
 function updateClockDisplay(){
+
 const type=localStorage.getItem("wortuhr-type")||"word";
 const orientation=localStorage.getItem("binary-orientation")||"horizontal";
 const showNumbers=localStorage.getItem("binary-numbers")||"yes";
@@ -452,6 +775,7 @@ document.getElementById("wordClock").style.display=isWord?"block":"none";
 
 const clock=document.getElementById("binaryClock");
 clock.style.display=isWord?"none":"flex";
+
 clock.classList.remove("horizontal","vertical","show-values","hide-labels");
 clock.classList.add(orientation);
 
@@ -459,20 +783,35 @@ if(showNumbers==="yes")clock.classList.add("show-values");
 if(showLabels==="no")clock.classList.add("hide-labels");
 
 document.querySelectorAll(".binary-row").forEach(row=>{
+
 if(row.dataset.orientation!==orientation){
+
 const cells=Array.from(row.children);
 const empty=cells.find(c=>c.classList.contains("binary-empty"));
+
 const real=cells.filter(c=>!c.classList.contains("binary-empty"));
 
 real.sort((a,b)=>{
 const x=Number(a.querySelector(".binary-dot").dataset.bit);
 const y=Number(b.querySelector(".binary-dot").dataset.bit);
+
 return orientation==="vertical"?y-x:x-y;
 });
 
 row.innerHTML="";
+
+/* Vertikal: Leerplatz bei den Stunden nach oben.
+   Horizontal: Leerplatz weiterhin ganz rechts. */
+if(empty && orientation==="vertical"){
+row.appendChild(empty);
+}
+
 real.forEach(c=>row.appendChild(c));
-if(empty)row.appendChild(empty);
+
+if(empty && orientation==="horizontal"){
+row.appendChild(empty);
+}
+
 row.dataset.orientation=orientation;
 }
 
@@ -483,12 +822,14 @@ row.style.gridTemplateRows="repeat(6,1fr)";
 row.style.gridTemplateRows="none";
 row.style.gridTemplateColumns="repeat(6,1fr)";
 }
+
 });
 }
 
 let lastPhrase="";
 
 function updateClock(){
+
 const now=new Date();
 const type=localStorage.getItem("wortuhr-type")||"word";
 
@@ -502,6 +843,7 @@ return;
 const h=now.getHours()%12;
 const m=Math.floor(now.getMinutes()/5)*5;
 const l=localStorage.getItem("wortuhr-language")||"bern";
+
 const words=getTimeWords(h,m,l);
 const key=l+"-"+h+"-"+m;
 
@@ -513,6 +855,7 @@ lastPhrase=key;
 updateDots(now.getMinutes());
 }
 
+/* Einstellungen initialisieren */
 const clockTypeSelect=document.getElementById("clockType");
 const orientationSelect=document.getElementById("binaryOrientation");
 const binaryNumbersSelect=document.getElementById("binaryNumbers");
@@ -540,10 +883,12 @@ brightnessSlider.value=localStorage.getItem("wortuhr-brightness")||"1";
 
 function updateSettingsVisibility(){
 const word=clockTypeSelect.value==="word";
+
 document.getElementById("wordSettings").style.display=word?"block":"none";
 document.getElementById("binarySettings").style.display=word?"none":"block";
 }
 
+/* Uhrtyp wechseln */
 clockTypeSelect.addEventListener("change",()=>{
 localStorage.setItem("wortuhr-type",clockTypeSelect.value);
 lastPhrase="";
@@ -551,27 +896,32 @@ updateSettingsVisibility();
 updateClock();
 });
 
+/* Ausrichtung wechseln */
 orientationSelect.addEventListener("change",()=>{
 localStorage.setItem("binary-orientation",orientationSelect.value);
 updateClockDisplay();
 });
 
+/* Binärzahlen ein-/ausblenden */
 binaryNumbersSelect.addEventListener("change",()=>{
 localStorage.setItem("binary-numbers",binaryNumbersSelect.value);
 updateClockDisplay();
 });
 
+/* Beschriftungen ein-/ausblenden */
 binaryLabelsSelect.addEventListener("change",()=>{
 localStorage.setItem("binary-labels",binaryLabelsSelect.value);
 updateClockDisplay();
 });
 
+/* Wortuhr-Sprache */
 languageSelect.addEventListener("change",()=>{
 localStorage.setItem("wortuhr-language",languageSelect.value);
 lastPhrase="";
 updateClock();
 });
 
+/* Farben */
 lightSelect.addEventListener("change",()=>{
 localStorage.setItem("wortuhr-light",lightSelect.value);
 applyColors();
@@ -597,12 +947,14 @@ localStorage.setItem("wortuhr-bg",bgSelect.value);
 applyColors();
 });
 
+/* Helligkeit */
 brightnessSlider.addEventListener("input",()=>{
 const v=brightnessSlider.value;
 localStorage.setItem("wortuhr-brightness",v);
 document.documentElement.style.setProperty("--brightness",v);
 });
 
+/* Einstellungen öffnen */
 function openSettings(){
 updateSettingsVisibility();
 settings.classList.add("visible");
@@ -611,10 +963,17 @@ settings.classList.add("visible");
 document.getElementById("openSettings").addEventListener("click",openSettings);
 document.getElementById("clock").addEventListener("click",openSettings);
 
+/* Klicks innerhalb des Einstellungsfensters bleiben dort */
+settings.addEventListener("click",event=>{
+event.stopPropagation();
+});
+
+/* Einstellungen schliessen */
 document.getElementById("closeSettings").addEventListener("click",()=>{
 settings.classList.remove("visible");
 });
 
+/* Vollbild */
 document.getElementById("fullscreen").addEventListener("click",async()=>{
 try{
 if(!document.fullscreenElement){
@@ -627,12 +986,20 @@ alert("Bitte die Uhr als Web-App zum Home-Bildschirm hinzufügen.");
 }
 });
 
+/* Start */
 applyColors();
-document.documentElement.style.setProperty("--brightness",localStorage.getItem("wortuhr-brightness")||"1");
+
+document.documentElement.style.setProperty(
+"--brightness",
+localStorage.getItem("wortuhr-brightness")||"1"
+);
+
 createBinaryDots();
 updateSettingsVisibility();
 updateClock();
+
 setInterval(updateClock,1000);
 </script>
+
 </body>
 </html>
